@@ -1,22 +1,97 @@
 <!doctype html>
 <html class="no-js" lang="en" data-content_root="../../../">
   <head><meta charset="utf-8"/>
+    
+      <script>
+  (() => {
+    const measurementId = "G-Q4EGMJ3R24";
+    const storageKey = "acceptedCookieAlert";
+    let enabled = false;
+
+    const enableAnalytics = () => {
+      if (enabled) return;
+      enabled = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      // Queue configuration before loading Google's async script, so it cannot
+      // observe an unconfigured tag. Nothing is sent before the visitor allows it.
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+      document.head.appendChild(script);
+    };
+
+    let consent = null;
+    try {
+      consent = localStorage.getItem(storageKey);
+    } catch (_) {
+      // When storage is blocked, require a choice for each page visit.
+    }
+    if (consent === "true") {
+      enableAnalytics();
+      return;
+    }
+    if (consent === "false") return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const boxElem = document.createElement("div");
+      boxElem.classList.add("cookie-alert");
+      const containerElem = document.createElement("div");
+      containerElem.classList.add("cookie-alert__container");
+      const textElem = document.createElement("p");
+      textElem.innerHTML = 'This page uses <a href="https://analytics.google.com/">Google Analytics</a> to collect statistics.';
+      containerElem.appendChild(textElem);
+
+      const choose = (allowed) => {
+        try {
+          localStorage.setItem(storageKey, String(allowed));
+        } catch (_) {
+          // Still honor the choice on this page if it cannot be persisted.
+        }
+        boxElem.remove();
+        if (allowed) enableAnalytics();
+      };
+      const declineBtn = Object.assign(document.createElement("button"), {
+        innerText: "Deny",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__decline",
+        type: "button",
+      });
+      declineBtn.addEventListener("click", () => choose(false));
+      const acceptBtn = Object.assign(document.createElement("button"), {
+        innerText: "Allow",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__accept",
+        type: "button",
+      });
+      acceptBtn.addEventListener("click", () => choose(true));
+      containerElem.appendChild(declineBtn);
+      containerElem.appendChild(acceptBtn);
+      boxElem.appendChild(containerElem);
+      document.body.appendChild(boxElem);
+    }, { once: true });
+  })();
+</script>
+    
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="">
     <meta property="og:title" content="PettingZoo Documentation" />
     <meta property="og:type" content="website" />
     <meta property="og:description" content="" />
-    <meta property="og:url" content="https://pettingzoo.farama.org/api/wrappers/shimmy_wrappers.html" /><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../../../genindex/" /><link rel="search" title="Search" href="../../../search/" /><link rel="next" title="Utils" href="../../utils/" /><link rel="prev" title="Supersuit Wrappers" href="../supersuit_wrappers/" />
-        <link rel="canonical" href="https://pettingzoo.farama.org/api/wrappers/shimmy_wrappers.html" />
+    <meta property="og:url" content="https://pettingzoo.farama.org/api/wrappers/shimmy_wrappers/" /><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <link rel="shortcut icon" href="../../../_static/favicon.svg"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.2 -->
+<link rel="alternate" type="text/markdown" href="../shimmy_wrappers.md" /><link rel="index" title="Index" href="../../../genindex/" /><link rel="search" title="Search" href="../../../search/" /><link rel="next" title="Utils" href="../../utils/" /><link rel="prev" title="Preprocessing and migration guide" href="../supersuit_wrappers/" />
+        <link rel="canonical" href="https://pettingzoo.farama.org/api/wrappers/shimmy_wrappers/" />
+
+    <link rel="shortcut icon" href="../../../_static/favicon.svg"/><!-- Generated with Sphinx 9.2.0 and Celshast 0.0.4 -->
         <title>Shimmy Compatibility Wrappers - PettingZoo Documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast.css?v=c1bb3f29" />
     <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast-extensions.css?v=88aa31df" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/celshast-extensions.css?v=229a3378" />
     <link rel="stylesheet" type="text/css" href="../../../_static/css/copybutton.css?v=a6a596f6" />
     
     
@@ -224,7 +299,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../parallel/">Parallel API</a></li>
 <li class="toctree-l1 current has-children"><a class="reference internal" href="../">Wrappers</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Wrappers</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../pz_wrappers/">PettingZoo Wrappers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../supersuit_wrappers/">Supersuit Wrappers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../supersuit_wrappers/">Preprocessing and migration guide</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Shimmy Compatibility Wrappers</a></li>
 </ul>
 </li>
@@ -330,9 +405,10 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo">Github</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../release_notes/">Release Notes</a></li>
-<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo/tree/master/docs/">Contribute to the Docs</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo">GitHub</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo/blob/main/docs/README.md">Contribute to the Docs</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://discord.gg/PfR7a79FpQ">Farama Discord</a></li>
 </ul>
 
 </div>
@@ -395,13 +471,13 @@
 <section id="supported-multi-agent-environments">
 <h2>Supported multi-agent environments:<a class="headerlink" href="#supported-multi-agent-environments" title="Link to this heading">¶</a></h2>
 <section id="openspiel">
-<h3><a class="reference external" href="https://shimmy.farama.org/contents/open_spiel/">OpenSpiel</a><a class="headerlink" href="#openspiel" title="Link to this heading">¶</a></h3>
+<h3><a class="reference external" href="https://shimmy.farama.org/environments/open_spiel/">OpenSpiel</a><a class="headerlink" href="#openspiel" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>70+ implementations of various board games</p></li>
 </ul>
 </section>
 <section id="deepmind-control-soccer">
-<h3><a class="reference external" href="https://shimmy.farama.org/contents/dm_multi/">DeepMind Control Soccer</a><a class="headerlink" href="#deepmind-control-soccer" title="Link to this heading">¶</a></h3>
+<h3><a class="reference external" href="https://shimmy.farama.org/environments/dm_multi/">DeepMind Control Soccer</a><a class="headerlink" href="#deepmind-control-soccer" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Multi-agent robotics environment where teams of agents compete in soccer.</p></li>
 </ul>
@@ -435,9 +511,9 @@
     <span class="n">observations</span><span class="p">,</span> <span class="n">rewards</span><span class="p">,</span> <span class="n">terminations</span><span class="p">,</span> <span class="n">truncations</span><span class="p">,</span> <span class="n">infos</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">actions</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>To load an OpenSpiel game of <a class="reference external" href="https://github.com/deepmind/open_spiel/blob/master/docs/games.md#backgammon">backgammon</a>, wrapped with <a class="reference external" href="https://pettingzoo.farama.org/api/wrappers/pz_wrappers/#pettingzoo.utils.wrappers.TerminateIllegalWrapper">TerminateIllegalWrapper</a>:</p>
+<p>To load an OpenSpiel game of <a class="reference external" href="https://github.com/deepmind/open_spiel/blob/master/docs/games.md#backgammon">backgammon</a>, wrapped with <a class="reference external" href="https://pettingzoo.farama.org/api/wrappers/pz_wrappers/#pettingzoo.wrappers.TerminateIllegalWrapper">TerminateIllegalWrapper</a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">shimmy</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenSpielCompatibilityV0</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">TerminateIllegalWrapper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo.wrappers</span><span class="w"> </span><span class="kn">import</span> <span class="n">TerminateIllegalWrapper</span>
 
 <span class="n">env</span> <span class="o">=</span> <span class="n">OpenSpielCompatibilityV0</span><span class="p">(</span><span class="n">game_name</span><span class="o">=</span><span class="s2">"chess"</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">env</span> <span class="o">=</span> <span class="n">TerminateIllegalWrapper</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">illegal_reward</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
@@ -453,7 +529,7 @@
     <span class="n">env</span><span class="o">.</span><span class="n">render</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>To load a Melting Pot <a class="reference external" href="https://github.com/deepmind/meltingpot/blob/main/docs/substrate_scenario_details.md#prisoners-dilemma-in-the-matrix">prisoner’s dilemma in the matrix</a> substrate:</p>
+<p>To load a Melting Pot <a class="reference external" href="https://github.com/google-deepmind/meltingpot/blob/main/meltingpot/configs/substrates/prisoners_dilemma_in_the_matrix__arena.py">prisoner’s dilemma in the matrix</a> substrate:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">shimmy</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeltingPotCompatibilityV0</span>
 <span class="n">env</span> <span class="o">=</span> <span class="n">MeltingPotCompatibilityV0</span><span class="p">(</span><span class="n">substrate_name</span><span class="o">=</span><span class="s2">"prisoners_dilemma_in_the_matrix__arena"</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
 <span class="n">observations</span><span class="p">,</span> <span class="n">infos</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
@@ -469,9 +545,9 @@
 <section id="multi-agent-compatibility-wrappers">
 <h2>Multi-Agent Compatibility Wrappers:<a class="headerlink" href="#multi-agent-compatibility-wrappers" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><a class="reference external" href="https://shimmy.farama.org/environments/dm_multi/#shimmy.dm_control_multiagent_compatibility.DmControlMultiAgentCompatibilityV0" title="(in Shimmy)"><code class="xref py py-class docutils literal notranslate"><span class="pre">shimmy.dm_control_multiagent_compatibility.DmControlMultiAgentCompatibilityV0</span></code></a></p></li>
-<li><p><a class="reference external" href="https://shimmy.farama.org/environments/open_spiel/#shimmy.openspiel_compatibility.OpenSpielCompatibilityV0" title="(in Shimmy)"><code class="xref py py-class docutils literal notranslate"><span class="pre">shimmy.openspiel_compatibility.OpenSpielCompatibilityV0</span></code></a></p></li>
-<li><p><a class="reference external" href="https://shimmy.farama.org/environments/meltingpot/#shimmy.meltingpot_compatibility.MeltingPotCompatibilityV0" title="(in Shimmy)"><code class="xref py py-class docutils literal notranslate"><span class="pre">shimmy.meltingpot_compatibility.MeltingPotCompatibilityV0</span></code></a></p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">shimmy.dm_control_multiagent_compatibility.DmControlMultiAgentCompatibilityV0</span></code></p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">shimmy.openspiel_compatibility.OpenSpielCompatibilityV0</span></code></p></li>
+<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">shimmy.meltingpot_compatibility.MeltingPotCompatibilityV0</span></code></p></li>
 </ul>
 </section>
 <section id="citation">
@@ -514,7 +590,7 @@
                   <span>Previous</span>
                 </div>
                 
-                <div class="title">Supersuit Wrappers</div>
+                <div class="title">Preprocessing and migration guide</div>
                 
               </div>
             </a>
@@ -600,65 +676,10 @@
       document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
     </script>
 
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q4EGMJ3R24"></script>
-      <script>
-        const enableGtag = () => {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-Q4EGMJ3R24');
-        }
-        (() => {
-            if (!localStorage.getItem("acceptedCookieAlert")) {
-                const boxElem = document.createElement("div");
-                boxElem.classList.add("cookie-alert");
-                const containerElem = document.createElement("div");
-                containerElem.classList.add("cookie-alert__container");
-                const textElem = document.createElement("p");
-                textElem.innerHTML = `This page uses <a href="https://analytics.google.com/">
-                                    Google Analytics</a> to collect statistics.`;
-                                    containerElem.appendChild(textElem);
-
-                const declineBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Deny",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__decline",
-                  }
-                );
-                declineBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", false);
-                  boxElem.remove();
-                });
-
-                const acceptBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Allow",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__accept",
-                  }
-                );
-                acceptBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", true);
-                  boxElem.remove();
-                  enableGtag();
-                });
-
-                containerElem.appendChild(declineBtn);
-                containerElem.appendChild(acceptBtn);
-                boxElem.appendChild(containerElem);
-                document.body.appendChild(boxElem);
-            } else if (localStorage.getItem("acceptedCookieAlert") === "true") {
-              enableGtag();
-            }
-        })()
-      </script>
-
-    <script src="../../../_static/documentation_options.js?v=a7653905"></script>
-    <script src="../../../_static/doctools.js?v=9a2dae69"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../../../_static/scripts/celshast.js?v=704c8ef9"></script>
+    <script src="../../../_static/documentation_options.js?v=5497551f"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/scripts/celshast.js?v=87571037"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=ccdb6887"></script>
     

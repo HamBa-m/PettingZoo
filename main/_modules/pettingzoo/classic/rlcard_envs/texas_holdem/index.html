@@ -1,21 +1,95 @@
 <!doctype html>
 <html class="no-js" lang="en" data-content_root="../../../../../">
   <head><meta charset="utf-8"/>
+    
+      <script>
+  (() => {
+    const measurementId = "G-Q4EGMJ3R24";
+    const storageKey = "acceptedCookieAlert";
+    let enabled = false;
+
+    const enableAnalytics = () => {
+      if (enabled) return;
+      enabled = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      // Queue configuration before loading Google's async script, so it cannot
+      // observe an unconfigured tag. Nothing is sent before the visitor allows it.
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+      document.head.appendChild(script);
+    };
+
+    let consent = null;
+    try {
+      consent = localStorage.getItem(storageKey);
+    } catch (_) {
+      // When storage is blocked, require a choice for each page visit.
+    }
+    if (consent === "true") {
+      enableAnalytics();
+      return;
+    }
+    if (consent === "false") return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const boxElem = document.createElement("div");
+      boxElem.classList.add("cookie-alert");
+      const containerElem = document.createElement("div");
+      containerElem.classList.add("cookie-alert__container");
+      const textElem = document.createElement("p");
+      textElem.innerHTML = 'This page uses <a href="https://analytics.google.com/">Google Analytics</a> to collect statistics.';
+      containerElem.appendChild(textElem);
+
+      const choose = (allowed) => {
+        try {
+          localStorage.setItem(storageKey, String(allowed));
+        } catch (_) {
+          // Still honor the choice on this page if it cannot be persisted.
+        }
+        boxElem.remove();
+        if (allowed) enableAnalytics();
+      };
+      const declineBtn = Object.assign(document.createElement("button"), {
+        innerText: "Deny",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__decline",
+        type: "button",
+      });
+      declineBtn.addEventListener("click", () => choose(false));
+      const acceptBtn = Object.assign(document.createElement("button"), {
+        innerText: "Allow",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__accept",
+        type: "button",
+      });
+      acceptBtn.addEventListener("click", () => choose(true));
+      containerElem.appendChild(declineBtn);
+      containerElem.appendChild(acceptBtn);
+      boxElem.appendChild(containerElem);
+      document.body.appendChild(boxElem);
+    }, { once: true });
+  })();
+</script>
+    
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="">
     <meta property="og:title" content="PettingZoo Documentation" />
     <meta property="og:type" content="website" />
     <meta property="og:description" content="" />
-    <meta property="og:url" content="https://pettingzoo.farama.org/_modules/pettingzoo/classic/rlcard_envs/texas_holdem.html" /><meta name="twitter:card" content="summary_large_image"><link rel="index" title="Index" href="../../../../../genindex/" /><link rel="search" title="Search" href="../../../../../search/" />
-        <link rel="canonical" href="https://pettingzoo.farama.org/_modules/pettingzoo/classic/rlcard_envs/texas_holdem.html" />
+    <meta property="og:url" content="https://pettingzoo.farama.org/_modules/pettingzoo/classic/rlcard_envs/texas_holdem/" /><meta name="twitter:card" content="summary_large_image"><link rel="index" title="Index" href="../../../../../genindex/" /><link rel="search" title="Search" href="../../../../../search/" />
+        <link rel="canonical" href="https://pettingzoo.farama.org/_modules/pettingzoo/classic/rlcard_envs/texas_holdem/" />
 
-    <link rel="shortcut icon" href="../../../../../_static/favicon.svg"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.2 -->
+    <link rel="shortcut icon" href="../../../../../_static/favicon.svg"/><!-- Generated with Sphinx 9.2.0 and Celshast 0.0.4 -->
         <title>pettingzoo.classic.rlcard_envs.texas_holdem - PettingZoo Documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/styles/celshast.css?v=c1bb3f29" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/copybutton.css?v=76b2166b" />
-    <link rel="stylesheet" type="text/css" href="../../../../../_static/styles/celshast-extensions.css?v=88aa31df" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/styles/celshast-extensions.css?v=229a3378" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/css/copybutton.css?v=a6a596f6" />
     
     
@@ -223,7 +297,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../../api/parallel/">Parallel API</a></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../../../../../api/wrappers/">Wrappers</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle navigation of Wrappers</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../api/wrappers/pz_wrappers/">PettingZoo Wrappers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../../api/wrappers/supersuit_wrappers/">Supersuit Wrappers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../../api/wrappers/supersuit_wrappers/">Preprocessing and migration guide</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../../api/wrappers/shimmy_wrappers/">Shimmy Compatibility Wrappers</a></li>
 </ul>
 </li>
@@ -329,9 +403,10 @@
 </ul>
 <p class="caption" role="heading"><span class="caption-text">Development</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo">Github</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../../release_notes/">Release Notes</a></li>
-<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo/tree/master/docs/">Contribute to the Docs</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo">GitHub</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/Farama-Foundation/PettingZoo/blob/main/docs/README.md">Contribute to the Docs</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://discord.gg/PfR7a79FpQ">Farama Discord</a></li>
 </ul>
 
 </div>
@@ -413,6 +488,10 @@
 
 <span class="sd">`num_players`: Sets the number of players in the game. Minimum is 2.</span>
 
+<span class="sd">The table is shown from player 0's seat. Other players' cards stay face down until</span>
+<span class="sd">showdown, when the remaining hands are revealed. The number beside each stack</span>
+<span class="sd">shows how many chips that player has contributed to the pot.</span>
+
 <span class="sd">### Observation Space</span>
 
 <span class="sd">The observation is a dictionary which contains an `'observation'` element which is the usual RL observation described below, and an  `'action_mask'` which holds the legal moves, described in the Legal Actions Mask section.</span>
@@ -462,24 +541,10 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pygame</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gymnasium.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">EzPickle</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo.classic.rlcard_envs.rlcard_base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RLCardBase</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo.classic.rlcard_envs.rlcard_utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">calculate_height</span><span class="p">,</span>
-    <span class="n">calculate_offset</span><span class="p">,</span>
-    <span class="n">calculate_width</span><span class="p">,</span>
-    <span class="n">get_font</span><span class="p">,</span>
-    <span class="n">get_image</span><span class="p">,</span>
-<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pettingzoo.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrappers</span>
-
-<span class="c1"># Pixel art from Mariia Khmelnytska (https://www.123rf.com/photo_104453049_stock-vector-pixel-art-playing-cards-standart-deck-vector-set.html)</span>
 
 
 <div class="viewcode-block" id="env">
@@ -513,324 +578,14 @@
         <span class="n">screen_height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
     <span class="p">):</span>
         <span class="n">EzPickle</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_players</span><span class="p">,</span> <span class="n">render_mode</span><span class="p">,</span> <span class="n">screen_height</span><span class="p">)</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">game_name</span><span class="p">,</span> <span class="n">num_players</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">obs_shape</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">render_mode</span> <span class="o">=</span> <span class="n">render_mode</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">screen_height</span> <span class="o">=</span> <span class="n">screen_height</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">caption</span> <span class="o">=</span> <span class="s2">"Texas Hold'em"</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">render_mode</span> <span class="o">==</span> <span class="s2">"human"</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">clock</span> <span class="o">=</span> <span class="n">pygame</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">Clock</span><span class="p">()</span>
-
-<div class="viewcode-block" id="raw_env.render">
-<a class="viewcode-back" href="../../../../../environments/classic/texas_holdem/#pettingzoo.classic.rlcard_envs.texas_holdem.raw_env.render">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">render_mode</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">gymnasium</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                <span class="s2">"You are calling render method without specifying any render mode."</span>
-            <span class="p">)</span>
-            <span class="k">return</span> <span class="kc">None</span>
-
-        <span class="n">screen_height</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">screen_height</span>
-        <span class="n">screen_width</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span>
-            <span class="n">screen_height</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)</span>
-            <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">screen_height</span> <span class="o">*</span> <span class="mi">12</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)</span>
-        <span class="p">)</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">screen</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">pygame</span><span class="o">.</span><span class="n">font</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">render_mode</span> <span class="o">==</span> <span class="s2">"human"</span><span class="p">:</span>
-                <span class="n">pygame</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">screen</span> <span class="o">=</span> <span class="n">pygame</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">set_mode</span><span class="p">((</span><span class="n">screen_width</span><span class="p">,</span> <span class="n">screen_height</span><span class="p">))</span>
-                <span class="n">pygame</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">set_caption</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">caption</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">screen</span> <span class="o">=</span> <span class="n">pygame</span><span class="o">.</span><span class="n">Surface</span><span class="p">((</span><span class="n">screen_width</span><span class="p">,</span> <span class="n">screen_height</span><span class="p">))</span>
-
-        <span class="c1"># Setup dimensions for card size and setup for colors</span>
-        <span class="n">tile_size</span> <span class="o">=</span> <span class="n">screen_height</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">10</span>
-
-        <span class="n">bg_color</span> <span class="o">=</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">99</span><span class="p">,</span> <span class="mi">36</span><span class="p">)</span>
-        <span class="n">white</span> <span class="o">=</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">bg_color</span><span class="p">)</span>
-
-        <span class="n">chips</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="mi">0</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">10000</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipOrange.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">1</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">5000</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipPink.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">2</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipYellow.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">3</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipBlack.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">4</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipBlue.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">5</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">25</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipGreen.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">6</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipLightBlue.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">7</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipRed.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-            <span class="mi">8</span><span class="p">:</span> <span class="p">{</span><span class="s2">"value"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"img"</span><span class="p">:</span> <span class="s2">"ChipWhite.png"</span><span class="p">,</span> <span class="s2">"number"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
-        <span class="p">}</span>
-
-        <span class="c1"># Load and blit all images for each card in each player's hand</span>
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">player</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">):</span>
-            <span class="n">state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">game</span><span class="o">.</span><span class="n">get_state</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_name_to_int</span><span class="p">(</span><span class="n">player</span><span class="p">))</span>
-            <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">card</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"hand"</span><span class="p">]):</span>
-                <span class="c1"># Load specified card</span>
-                <span class="n">card_img</span> <span class="o">=</span> <span class="n">get_image</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"img"</span><span class="p">,</span> <span class="n">card</span> <span class="o">+</span> <span class="s2">".png"</span><span class="p">))</span>
-                <span class="n">card_img</span> <span class="o">=</span> <span class="n">pygame</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span>
-                    <span class="n">card_img</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="p">(</span><span class="mi">142</span> <span class="o">/</span> <span class="mi">197</span><span class="p">)),</span> <span class="nb">int</span><span class="p">(</span><span class="n">tile_size</span><span class="p">))</span>
-                <span class="p">)</span>
-                <span class="c1"># Players with even id go above public cards</span>
-                <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span>
-                        <span class="n">card_img</span><span class="p">,</span>
-                        <span class="p">(</span>
-                            <span class="p">(</span>
-                                <span class="n">calculate_width</span><span class="p">(</span>
-                                    <span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">,</span>
-                                    <span class="n">screen_width</span><span class="p">,</span>
-                                    <span class="n">i</span><span class="p">,</span>
-                                    <span class="n">tile_size</span><span class="p">,</span>
-                                    <span class="n">tile_scale</span><span class="o">=</span><span class="mi">33</span><span class="p">,</span>
-                                <span class="p">)</span>
-                                <span class="o">-</span> <span class="n">calculate_offset</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"hand"</span><span class="p">],</span> <span class="n">j</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">)</span>
-                                <span class="o">-</span> <span class="n">tile_size</span>
-                                <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                                <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">i</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
-                                <span class="o">*</span> <span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
-                            <span class="p">),</span>
-                            <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span>
-                        <span class="p">),</span>
-                    <span class="p">)</span>
-                <span class="c1"># Players with odd id go below public cards</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span>
-                        <span class="n">card_img</span><span class="p">,</span>
-                        <span class="p">(</span>
-                            <span class="p">(</span>
-                                <span class="n">calculate_width</span><span class="p">(</span>
-                                    <span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">,</span>
-                                    <span class="n">screen_width</span><span class="p">,</span>
-                                    <span class="n">i</span><span class="p">,</span>
-                                    <span class="n">tile_size</span><span class="p">,</span>
-                                    <span class="n">tile_scale</span><span class="o">=</span><span class="mi">33</span><span class="p">,</span>
-                                <span class="p">)</span>
-                                <span class="o">-</span> <span class="n">calculate_offset</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"hand"</span><span class="p">],</span> <span class="n">j</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">)</span>
-                                <span class="o">-</span> <span class="n">tile_size</span>
-                                <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                                <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
-                                <span class="o">*</span> <span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
-                            <span class="p">),</span>
-                            <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-                        <span class="p">),</span>
-                    <span class="p">)</span>
-
-            <span class="c1"># Load and blit text for player name</span>
-            <span class="n">font</span> <span class="o">=</span> <span class="n">get_font</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"font"</span><span class="p">,</span> <span class="s2">"Minecraft.ttf"</span><span class="p">),</span> <span class="mi">36</span><span class="p">)</span>
-            <span class="n">text</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="s2">"Player "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="kc">True</span><span class="p">,</span> <span class="n">white</span><span class="p">)</span>
-            <span class="n">textRect</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">get_rect</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">textRect</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="p">(</span>
-                        <span class="n">screen_width</span>
-                        <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-                        <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                        <span class="o">-</span> <span class="n">tile_size</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">i</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
-                    <span class="p">),</span>
-                    <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="o">-</span><span class="p">(</span><span class="mi">22</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)),</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">textRect</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="p">(</span>
-                        <span class="n">screen_width</span>
-                        <span class="o">/</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-                        <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                        <span class="o">-</span> <span class="n">tile_size</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">0</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
-                    <span class="p">),</span>
-                    <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="p">(</span><span class="mi">23</span> <span class="o">/</span> <span class="mi">20</span><span class="p">)),</span>
-                <span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">textRect</span><span class="p">)</span>
-
-            <span class="c1"># Load and blit number of poker chips for each player</span>
-            <span class="n">font</span> <span class="o">=</span> <span class="n">get_font</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"font"</span><span class="p">,</span> <span class="s2">"Minecraft.ttf"</span><span class="p">),</span> <span class="mi">24</span><span class="p">)</span>
-            <span class="n">text</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"my_chips"</span><span class="p">]),</span> <span class="kc">True</span><span class="p">,</span> <span class="n">white</span><span class="p">)</span>
-            <span class="n">textRect</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">get_rect</span><span class="p">()</span>
-
-            <span class="c1"># Calculate number of each chip</span>
-            <span class="n">total</span> <span class="o">=</span> <span class="n">state</span><span class="p">[</span><span class="s2">"my_chips"</span><span class="p">]</span>
-            <span class="n">height</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">chips</span><span class="p">:</span>
-                <span class="n">num</span> <span class="o">=</span> <span class="n">total</span> <span class="o">/</span> <span class="n">chips</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"value"</span><span class="p">]</span>
-                <span class="n">chips</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"number"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">num</span><span class="p">)</span>
-                <span class="n">total</span> <span class="o">%=</span> <span class="n">chips</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"value"</span><span class="p">]</span>
-
-                <span class="n">chip_img</span> <span class="o">=</span> <span class="n">get_image</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"img"</span><span class="p">,</span> <span class="n">chips</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"img"</span><span class="p">]))</span>
-                <span class="n">chip_img</span> <span class="o">=</span> <span class="n">pygame</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span>
-                    <span class="n">chip_img</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">tile_size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="mi">16</span> <span class="o">/</span> <span class="mi">45</span><span class="p">))</span>
-                <span class="p">)</span>
-
-                <span class="c1"># Blit poker chip img</span>
-                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">chips</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"number"</span><span class="p">])):</span>
-                    <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span>
-                            <span class="n">chip_img</span><span class="p">,</span>
-                            <span class="p">(</span>
-                                <span class="p">(</span>
-                                    <span class="n">calculate_width</span><span class="p">(</span>
-                                        <span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">,</span>
-                                        <span class="n">screen_width</span><span class="p">,</span>
-                                        <span class="n">i</span><span class="p">,</span>
-                                        <span class="n">tile_size</span><span class="p">,</span>
-                                        <span class="n">tile_scale</span><span class="o">=</span><span class="mi">33</span><span class="p">,</span>
-                                    <span class="p">)</span>
-                                    <span class="o">+</span> <span class="n">tile_size</span>
-                                    <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                                    <span class="o">*</span> <span class="p">(</span>
-                                        <span class="mi">1</span>
-                                        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
-                                        <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">i</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                                    <span class="p">)</span>
-                                <span class="p">),</span>
-                                <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                                <span class="o">-</span> <span class="p">((</span><span class="n">j</span> <span class="o">+</span> <span class="n">height</span><span class="p">)</span> <span class="o">*</span> <span class="n">tile_size</span> <span class="o">/</span> <span class="mi">15</span><span class="p">),</span>
-                            <span class="p">),</span>
-                        <span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span>
-                            <span class="n">chip_img</span><span class="p">,</span>
-                            <span class="p">(</span>
-                                <span class="p">(</span>
-                                    <span class="n">calculate_width</span><span class="p">(</span>
-                                        <span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">,</span>
-                                        <span class="n">screen_width</span><span class="p">,</span>
-                                        <span class="n">i</span><span class="p">,</span>
-                                        <span class="n">tile_size</span><span class="p">,</span>
-                                        <span class="n">tile_scale</span><span class="o">=</span><span class="mi">33</span><span class="p">,</span>
-                                    <span class="p">)</span>
-                                    <span class="o">+</span> <span class="n">tile_size</span>
-                                    <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                                    <span class="o">*</span> <span class="p">(</span>
-                                        <span class="mi">1</span>
-                                        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
-                                        <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                                    <span class="p">)</span>
-                                <span class="p">),</span>
-                                <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                                <span class="o">-</span> <span class="p">((</span><span class="n">j</span> <span class="o">+</span> <span class="n">height</span><span class="p">)</span> <span class="o">*</span> <span class="n">tile_size</span> <span class="o">/</span> <span class="mi">15</span><span class="p">),</span>
-                            <span class="p">),</span>
-                        <span class="p">)</span>
-                <span class="n">height</span> <span class="o">+=</span> <span class="n">chips</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="s2">"number"</span><span class="p">]</span>
-
-            <span class="c1"># Blit text number</span>
-            <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">textRect</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="p">(</span>
-                        <span class="n">calculate_width</span><span class="p">(</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">,</span>
-                            <span class="n">screen_width</span><span class="p">,</span>
-                            <span class="n">i</span><span class="p">,</span>
-                            <span class="n">tile_size</span><span class="p">,</span>
-                            <span class="n">tile_scale</span><span class="o">=</span><span class="mi">33</span><span class="p">,</span>
-                        <span class="p">)</span>
-                        <span class="o">+</span> <span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="p">(</span><span class="mi">5</span> <span class="o">/</span> <span class="mi">20</span><span class="p">))</span>
-                        <span class="o">+</span> <span class="n">tile_size</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">i</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
-                    <span class="p">),</span>
-                    <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                    <span class="o">-</span> <span class="p">((</span><span class="n">height</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">tile_size</span> <span class="o">/</span> <span class="mi">15</span><span class="p">),</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">textRect</span><span class="o">.</span><span class="n">center</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="p">(</span>
-                        <span class="n">calculate_width</span><span class="p">(</span>
-                            <span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">,</span>
-                            <span class="n">screen_width</span><span class="p">,</span>
-                            <span class="n">i</span><span class="p">,</span>
-                            <span class="n">tile_size</span><span class="p">,</span>
-                            <span class="n">tile_scale</span><span class="o">=</span><span class="mi">33</span><span class="p">,</span>
-                        <span class="p">)</span>
-                        <span class="o">+</span> <span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="p">(</span><span class="mi">5</span> <span class="o">/</span> <span class="mi">20</span><span class="p">))</span>
-                        <span class="o">+</span> <span class="n">tile_size</span>
-                        <span class="o">*</span> <span class="p">(</span><span class="mi">8</span> <span class="o">/</span> <span class="mi">10</span><span class="p">)</span>
-                        <span class="o">*</span> <span class="p">(</span>
-                            <span class="mi">1</span>
-                            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">possible_agents</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
-                            <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                        <span class="p">)</span>
-                    <span class="p">),</span>
-                    <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-                    <span class="o">-</span> <span class="p">((</span><span class="n">height</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">tile_size</span> <span class="o">/</span> <span class="mi">15</span><span class="p">),</span>
-                <span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">textRect</span><span class="p">)</span>
-
-        <span class="c1"># Load and blit public cards</span>
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">card</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"public_cards"</span><span class="p">]):</span>
-            <span class="n">card_img</span> <span class="o">=</span> <span class="n">get_image</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"img"</span><span class="p">,</span> <span class="n">card</span> <span class="o">+</span> <span class="s2">".png"</span><span class="p">))</span>
-            <span class="n">card_img</span> <span class="o">=</span> <span class="n">pygame</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span>
-                <span class="n">card_img</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="p">(</span><span class="mi">142</span> <span class="o">/</span> <span class="mi">197</span><span class="p">)),</span> <span class="nb">int</span><span class="p">(</span><span class="n">tile_size</span><span class="p">))</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"public_cards"</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">:</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span>
-                    <span class="n">card_img</span><span class="p">,</span>
-                    <span class="p">(</span>
-                        <span class="p">(</span>
-                            <span class="p">(</span>
-                                <span class="p">((</span><span class="n">screen_width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="mi">31</span> <span class="o">/</span> <span class="mi">616</span><span class="p">))</span>
-                                <span class="o">-</span> <span class="n">calculate_offset</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"public_cards"</span><span class="p">],</span> <span class="n">i</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">)</span>
-                            <span class="p">),</span>
-                            <span class="n">calculate_height</span><span class="p">(</span><span class="n">screen_height</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="o">-</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)),</span>
-                        <span class="p">)</span>
-                    <span class="p">),</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="mi">2</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span>
-                        <span class="n">card_img</span><span class="p">,</span>
-                        <span class="p">(</span>
-                            <span class="p">(</span>
-                                <span class="p">(</span>
-                                    <span class="p">((</span><span class="n">screen_width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="mi">31</span> <span class="o">/</span> <span class="mi">616</span><span class="p">))</span>
-                                    <span class="o">-</span> <span class="n">calculate_offset</span><span class="p">(</span>
-                                        <span class="n">state</span><span class="p">[</span><span class="s2">"public_cards"</span><span class="p">][:</span><span class="mi">3</span><span class="p">],</span> <span class="n">i</span><span class="p">,</span> <span class="n">tile_size</span>
-                                    <span class="p">)</span>
-                                <span class="p">),</span>
-                                <span class="n">calculate_height</span><span class="p">(</span>
-                                    <span class="n">screen_height</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="o">-</span><span class="mi">21</span> <span class="o">/</span> <span class="mi">20</span>
-                                <span class="p">),</span>
-                            <span class="p">)</span>
-                        <span class="p">),</span>
-                    <span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="o">.</span><span class="n">blit</span><span class="p">(</span>
-                        <span class="n">card_img</span><span class="p">,</span>
-                        <span class="p">(</span>
-                            <span class="p">(</span>
-                                <span class="p">(</span>
-                                    <span class="p">((</span><span class="n">screen_width</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">tile_size</span> <span class="o">*</span> <span class="mi">31</span> <span class="o">/</span> <span class="mi">616</span><span class="p">))</span>
-                                    <span class="o">-</span> <span class="n">calculate_offset</span><span class="p">(</span>
-                                        <span class="n">state</span><span class="p">[</span><span class="s2">"public_cards"</span><span class="p">][</span><span class="mi">3</span><span class="p">:],</span> <span class="n">i</span> <span class="o">-</span> <span class="mi">3</span><span class="p">,</span> <span class="n">tile_size</span>
-                                    <span class="p">)</span>
-                                <span class="p">),</span>
-                                <span class="n">calculate_height</span><span class="p">(</span>
-                                    <span class="n">screen_height</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tile_size</span><span class="p">,</span> <span class="mi">1</span> <span class="o">/</span> <span class="mi">20</span>
-                                <span class="p">),</span>
-                            <span class="p">)</span>
-                        <span class="p">),</span>
-                    <span class="p">)</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">render_mode</span> <span class="o">==</span> <span class="s2">"human"</span><span class="p">:</span>
-            <span class="n">pygame</span><span class="o">.</span><span class="n">display</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">clock</span><span class="o">.</span><span class="n">tick</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"render_fps"</span><span class="p">])</span>
-
-        <span class="n">observation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">pygame</span><span class="o">.</span><span class="n">surfarray</span><span class="o">.</span><span class="n">pixels3d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">screen</span><span class="p">))</span>
-
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">observation</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">render_mode</span> <span class="o">==</span> <span class="s2">"rgb_array"</span>
-            <span class="k">else</span> <span class="kc">None</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">game_name</span><span class="p">,</span>
+            <span class="n">num_players</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">obs_shape</span><span class="p">,</span>
+            <span class="n">render_mode</span><span class="p">,</span>
+            <span class="n">screen_height</span><span class="p">,</span>
+            <span class="s2">"Texas Hold'em"</span><span class="p">,</span>
         <span class="p">)</span></div>
-</div>
 
 </pre></div>
           </article>
@@ -895,65 +650,10 @@
       document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
     </script>
 
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q4EGMJ3R24"></script>
-      <script>
-        const enableGtag = () => {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-Q4EGMJ3R24');
-        }
-        (() => {
-            if (!localStorage.getItem("acceptedCookieAlert")) {
-                const boxElem = document.createElement("div");
-                boxElem.classList.add("cookie-alert");
-                const containerElem = document.createElement("div");
-                containerElem.classList.add("cookie-alert__container");
-                const textElem = document.createElement("p");
-                textElem.innerHTML = `This page uses <a href="https://analytics.google.com/">
-                                    Google Analytics</a> to collect statistics.`;
-                                    containerElem.appendChild(textElem);
-
-                const declineBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Deny",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__decline",
-                  }
-                );
-                declineBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", false);
-                  boxElem.remove();
-                });
-
-                const acceptBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Allow",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__accept",
-                  }
-                );
-                acceptBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", true);
-                  boxElem.remove();
-                  enableGtag();
-                });
-
-                containerElem.appendChild(declineBtn);
-                containerElem.appendChild(acceptBtn);
-                boxElem.appendChild(containerElem);
-                document.body.appendChild(boxElem);
-            } else if (localStorage.getItem("acceptedCookieAlert") === "true") {
-              enableGtag();
-            }
-        })()
-      </script>
-
-    <script src="../../../../../_static/documentation_options.js?v=a7653905"></script>
-    <script src="../../../../../_static/doctools.js?v=9a2dae69"></script>
-    <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../../../../../_static/scripts/celshast.js?v=704c8ef9"></script>
+    <script src="../../../../../_static/documentation_options.js?v=5497551f"></script>
+    <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../../../_static/scripts/celshast.js?v=87571037"></script>
     <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../../../_static/copybutton.js?v=ccdb6887"></script>
     
